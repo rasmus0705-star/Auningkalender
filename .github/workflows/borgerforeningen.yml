@@ -2,6 +2,11 @@ name: Hent Borgerforeningens kulturkalender
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/borgerforeningen.yml'
+      - 'scripts/hent-borgerforeningen.py'
   schedule:
     - cron: '32 */6 * * *'
 
