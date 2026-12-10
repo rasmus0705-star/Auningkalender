@@ -1,8 +1,8 @@
 // Service worker: hurtig opstart og offline-visning af selve appen.
 // VIGTIGT: Hæv VERSION, hver gang du uploader nye filer, så brugerne får opdateringen.
-const VERSION = 'kk-v22';
+const VERSION = 'kk-v23';
 const SKAL = [
-  './', './index.html', './manifest.webmanifest', './css/style.css',
+  './', './index.html', './manifest.webmanifest', './css/style.css', './borgerforeningen.json', './js/view-mine.js',
   './js/app.js', './js/config.js', './js/util.js', './js/state.js', './js/ui.js',
   './js/push.js', './js/api-supabase.js', './js/api-demo.js',
   './js/view-home.js', './js/view-calendar.js', './js/view-event.js', './js/view-form.js', './js/view-mod.js', './js/view-text.js', './js/standard-billeder.js',

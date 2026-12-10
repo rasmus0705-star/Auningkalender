@@ -38,6 +38,44 @@ export const maalgruppeNavn = (slug) => S.stam.maalgrupper.find((m) => m.slug ==
 export const omraadeNavn = (slug) => S.stam.omraader.find((o) => o.slug === slug)?.navn || '';
 export const stedById = (id) => S.stam.steder.find((s) => s.id === id);
 
+async function hentBorgerforeningen() {
+  if (S.demo) return [];
+  // GitHub Pages kan springe publiceringen over ved commits fra GITHUB_TOKEN.
+  const live = 'https://raw.githubusercontent.com/rasmus0705-star/Auningkalender/main/borgerforeningen.json';
+  for (const url of [live, './borgerforeningen.json']) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      if (!r.ok) continue;
+      const rows = await r.json();
+      if (!Array.isArray(rows) || !rows.length) continue;
+      if (url === live) gem('kk_borgerforeningen', rows);
+      return url === live ? rows : læs('kk_borgerforeningen', rows);
+    } catch { /* prøv seneste hentede kopi */ }
+  }
+  return læs('kk_borgerforeningen', []);
+}
+
+function medBorgerforeningen(lokale, eksterne) {
+  const nøgle = (e) => {
+    const titel = e.titel.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    return `${titel}|${new Date(e.start_ts).getTime()}`;
+  };
+  const kilde = new Map(eksterne.map((e) => [nøgle(e), e]));
+  const rækker = lokale.map((e) => {
+    const match = kilde.get(nøgle(e));
+    if (!match) return e;
+    kilde.delete(nøgle(e));
+    return {
+      ...e, kilde_url: match.kilde_url,
+      beskrivelse: match.beskrivelse || e.beskrivelse,
+      billede_url: match.billede_url || e.billede_url,
+      pris_tekst: match.pris_tekst || e.pris_tekst,
+      status: match.status === 'aflyst' ? 'aflyst' : e.status,
+    };
+  });
+  return [...rækker, ...kilde.values()].sort((a, b) => new Date(a.start_ts) - new Date(b.start_ts));
+}
+
 export async function indlaesStamdata() {
   try {
     S.stam = await S.api.hentStamdata();
@@ -50,17 +88,18 @@ export async function indlaesStamdata() {
 }
 
 export async function indlaesEvents() {
+  const eksterne = hentBorgerforeningen();
+  let rows;
   try {
-    const rows = await S.api.hentEvents();
-    S.events = rows.map(decorate);
+    rows = await S.api.hentEvents();
     S.offline = false;
     gem('kk_events', rows);
   } catch (e) {
-    const c = læs('kk_events', null);
-    if (!c) throw e;
-    S.events = c.map(decorate);
+    rows = læs('kk_events', null);
+    if (!rows && !(await eksterne).length) throw e;
     S.offline = true;
   }
+  S.events = medBorgerforeningen(rows || [], await eksterne).map(decorate);
   return S.events;
 }
 

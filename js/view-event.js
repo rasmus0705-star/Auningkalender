@@ -11,7 +11,7 @@ export async function visEvent(root, id) {
   try {
     await sikrData();
     ev = S.events.find((e) => e.id === id) || null;
-    if (!ev) { const r = await S.api.hentEvent(id); if (r) ev = decorate(r); }
+    if (!ev && !id.startsWith('wix-')) { const r = await S.api.hentEvent(id); if (r) ev = decorate(r); }
   } catch { /* vises som ikke fundet / offline */ }
   clear(root);
   if (!ev) {
@@ -23,6 +23,7 @@ export async function visEvent(root, id) {
   const url = location.origin + location.pathname + `#/event/${ev.id}`;
   document.title = `${ev.titel} – ${CONFIG.siteName}`;
   const aflyst = ev.status === 'aflyst';
+  const ekstern = ev.id.startsWith('wix-');
   const venter = ev.status !== 'godkendt' && ev.status !== 'aflyst';
   const sted = ev.sted_id ? stedById(ev.sted_id) : null;
   const stedTekst = sted?.navn || ev.sted_navn;
@@ -35,16 +36,21 @@ export async function visEvent(root, id) {
     const on = S.favs.has(ev.id);
     const t = pushTilstand();
     pushTip.replaceChildren();
-    if (!on || !pushMulig() || ev.status !== 'godkendt') { pushTip.hidden = true; return; }
+    if (ekstern || !on || !pushMulig() || ev.status !== 'godkendt') { pushTip.hidden = true; return; }
     pushTip.hidden = false;
     if (t === 'til') pushTip.append(icon('bell', 16), ' Du får en påmindelse dagen før og besked, hvis det aflyses.');
     else pushTip.append(icon('bell', 16), ' ', h('button', { type: 'button', class: 'linkknap', onclick: async () => { await visPushDialog(); tegnTip(); } }, 'Slå påmindelser til'), ' for at få besked dagen før.');
   };
-  const tegnFav = () => { favB.replaceChildren(icon('star', 18, S.favs.has(ev.id)), S.favs.has(ev.id) ? ' Jeg deltager' : ' Jeg deltager?'); favB.setAttribute('aria-pressed', S.favs.has(ev.id) ? 'true' : 'false'); tegnTip(); };
-  favB.addEventListener('click', () => { toggleFav(ev.id); tegnFav(); toast(S.favs.has(ev.id) ? 'Gemt under "Kun mine ★" på forsiden' : 'Fjernet fra dine arrangementer'); });
+  const tegnFav = () => {
+    const gemt = S.favs.has(ev.id);
+    favB.replaceChildren(icon('star', 18, gemt), ekstern ? (gemt ? ' Gemt' : ' Gem arrangement') : (gemt ? ' Jeg deltager' : ' Jeg deltager?'));
+    favB.setAttribute('aria-pressed', String(gemt));
+    tegnTip();
+  };
+  favB.addEventListener('click', () => { toggleFav(ev.id); tegnFav(); toast(S.favs.has(ev.id) ? 'Gemt under Mine arrangementer' : 'Fjernet fra dine arrangementer'); });
   tegnFav();
 
-  const delLink = (DEMO || /^(localhost|127\.|\[::1\])/.test(location.hostname)) ? url : delUrl(ev.id);
+  const delLink = (ekstern || DEMO || /^(localhost|127\.|\[::1\])/.test(location.hostname)) ? url : delUrl(ev.id);
   const del = h('button', { type: 'button', class: 'knap sekundær', onclick: async () => {
     try {
       if (navigator.share) await navigator.share({ title: ev.titel, text: `${ev.titel} – ${hvornaar(ev)}`, url: delLink });
@@ -58,7 +64,7 @@ export async function visEvent(root, id) {
       h('a', { href: googleKalenderUrl(ev, url), target: '_blank', rel: 'noopener' }, 'Google Kalender'),
       h('button', { type: 'button', onclick: () => hentIcsFil(ev, url) }, 'Apple / Outlook (.ics-fil)')));
 
-  const moderatorKnapper = S.rolle ? h('div', { class: 'moderator-event-knapper' },
+  const moderatorKnapper = S.rolle && !ekstern ? h('div', { class: 'moderator-event-knapper' },
     h('a', { class: 'knap sekundær', href: `#/ret/${ev.id}` }, icon('edit', 18), ' Ret arrangement'),
     ev.status === 'godkendt' || ev.status === 'aflyst' ? h('button', { type: 'button', class: `knap ${aflyst ? 'sekundær' : 'fare-lys'}`, onclick: async () => {
       const nyStatus = aflyst ? 'godkendt' : 'aflyst';
@@ -91,6 +97,7 @@ export async function visEvent(root, id) {
           findVej ? h('div', { class: 'info-knap' }, findVej) : null),
         h('div', { class: 'event-tekst' },
           ev.beskrivelse ? h('div', { class: 'beskrivelse' }, ev.beskrivelse.split(/\n{2,}/).map((afs) => h('p', null, linkify(afs)))) : h('p', { class: 'dæmpet' }, 'Ingen beskrivelse.'),
+          ev.kilde_url ? h('p', null, h('a', { href: ev.kilde_url, target: '_blank', rel: 'noopener noreferrer' }, 'Kilde: Auning Borgerforenings kulturkalender')) : null,
           kort)),
       lignende(ev)));
 }

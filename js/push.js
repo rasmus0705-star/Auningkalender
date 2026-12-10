@@ -59,7 +59,7 @@ export async function slaaFra() {
 export async function syncFav() {
   const p = læs();
   if (!p.til || !p.endpoint) return;
-  await S.api.pushFoelg(p.endpoint, [...S.favs]);
+  await S.api.pushFoelg(p.endpoint, [...S.favs].filter((id) => !id.startsWith('wix-')));
 }
 
 let syncT;
