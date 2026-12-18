@@ -350,6 +350,20 @@
     "status": "godkendt"
   },
   {
+    "id": "wix-1a2bcee2-7648-4eeb-bec1-763bfac1ab76",
+    "titel": "Hvem var Mozart?",
+    "beskrivelse": "Auning Bibliotek",
+    "start_ts": "2027-01-27T19:00:00+01:00",
+    "slut_ts": "2027-01-27T21:00:00+01:00",
+    "pris_tekst": "Billet bestilles",
+    "kilde_url": "https://www.auningborgerforening.dk/kulturkalenderen",
+    "billede_url": "https://static.wixstatic.com/media/3182fb_27ad46cfaba644e884f8b24b4ece4a4d~mv2.jpg",
+    "kategori": "andet",
+    "maalgruppe": "alle",
+    "omraade": "auning",
+    "status": "godkendt"
+  },
+  {
     "id": "wix-45f6d490-3cdc-45ff-9b3e-25bc2c8b06cc",
     "titel": "Irsk aften med O´hein UDSOLGT",
     "beskrivelse": "Apetit",
@@ -442,6 +456,20 @@
     "pris_tekst": "Betaling ved indgangen",
     "kilde_url": "https://www.auningborgerforening.dk/kulturkalenderen",
     "billede_url": "https://static.wixstatic.com/media/1026fd_e01e92ae133e4b9bb752b6b01b2a18b0~mv2.jpg",
+    "kategori": "andet",
+    "maalgruppe": "alle",
+    "omraade": "auning",
+    "status": "godkendt"
+  },
+  {
+    "id": "wix-b1e1f173-754f-403e-accc-5d3241cb1c3c",
+    "titel": "Kvindeliv, krig og kærlighed",
+    "beskrivelse": "Auning Bibliotek",
+    "start_ts": "2027-02-11T15:00:00+01:00",
+    "slut_ts": "2027-02-11T17:00:00+01:00",
+    "pris_tekst": "​",
+    "kilde_url": "https://www.auningborgerforening.dk/kulturkalenderen",
+    "billede_url": "https://static.wixstatic.com/media/3182fb_a692daf176ed4107a31ba2c7167d7d3e~mv2.png",
     "kategori": "andet",
     "maalgruppe": "alle",
     "omraade": "auning",
