@@ -1,5 +1,19 @@
 [
   {
+    "id": "wix-9dfb31f0-224a-4b4c-a24f-af4d84df00a0",
+    "titel": "Gudstjeneste juleaftensdag.",
+    "beskrivelse": "Gudstjeneste juleaftensdag.\nAuning kirke kl.11.00\nØ.Alling kl.12.30\nV.Alling kl. 14.00\nAuning kl. 14.30",
+    "start_ts": "2026-12-24T11:00:00+01:00",
+    "slut_ts": "2026-12-24T12:00:00+01:00",
+    "pris_tekst": "Gratis entré",
+    "kilde_url": "https://www.auningborgerforening.dk/kulturkalenderen",
+    "billede_url": "https://static.wixstatic.com/media/216937_ca01966e540b4aa1b250b3cd8572a9c1~mv2.jpeg",
+    "kategori": "andet",
+    "maalgruppe": "alle",
+    "omraade": "auning",
+    "status": "godkendt"
+  },
+  {
     "id": "wix-2f28dda6-e2e7-4294-b6a1-430448eaeae2",
     "titel": "Gudstjeneste 1.Juledag",
     "beskrivelse": "Auning kirke\nKl. 11.00",
